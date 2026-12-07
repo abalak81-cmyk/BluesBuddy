@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10131b">
+<title>BluesBuddy</title>
+<style>
+:root{color-scheme:dark;--bg:#10131b;--panel:#1a2030;--panel2:#222b3e;--text:#f3f5fb;--muted:#aab4c7;--accent:#e6a34b;--green:#72c69a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#26334a 0,#10131b 58%);color:var(--text);font:16px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+main{max-width:760px;margin:auto;padding:22px 16px 40px}.top{display:flex;align-items:center;gap:12px;margin:4px 0 20px}.logo{width:48px;height:48px;border-radius:15px;background:linear-gradient(145deg,#f2bd70,#a75a27);display:grid;place-items:center;color:#24170c;font-size:25px;font-weight:900;box-shadow:0 8px 28px #0006}.brand h1{font-size:25px;margin:0;letter-spacing:.3px}.brand p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.card{background:#1a2030eF;border:1px solid #ffffff16;border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 12px 32px #0003}.section-title{font-size:14px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin:0 0 14px}
+.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.field label{display:block;color:var(--muted);font-size:13px;margin:0 0 7px}select,input[type=range]{width:100%}select{background:var(--panel2);color:var(--text);border:1px solid #ffffff20;border-radius:11px;padding:12px;font-size:16px;min-height:46px}
+input[type=range]{accent-color:var(--accent)}.tempo-line{display:flex;justify-content:space-between;align-items:center}.tempo-value{font-size:22px;font-weight:750;color:var(--accent);font-variant-numeric:tabular-nums}
+.actions{display:flex;gap:10px;margin-top:17px}.btn{border:0;border-radius:13px;padding:14px 16px;font-weight:750;font-size:16px;cursor:pointer}.primary{background:var(--accent);color:#21170d;flex:1}.secondary{background:#30394d;color:var(--text);min-width:104px}.btn:active{transform:scale(.98)}
+.status{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:13px;margin-top:13px}.dot{width:9px;height:9px;border-radius:50%;background:#737d90}.dot.live{background:var(--green);box-shadow:0 0 12px var(--green)}
+.progress-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.bar-count{font-size:14px;color:var(--muted)}.bar-count strong{color:var(--accent);font-size:18px}
+.chords{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:15px}.chord{background:var(--panel2);border:1px solid #ffffff12;border-radius:12px;text-align:center;padding:12px 3px;min-height:66px;display:flex;flex-direction:column;justify-content:center;gap:3px}.chord.active{background:#604522;border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}.chord b{font-size:18px}.chord small{color:var(--muted);font-size:11px}
+.hint{font-size:13px;color:var(--muted);line-height:1.5;margin:12px 2px 0}.foot{text-align:center;color:#7f8ba1;font-size:12px;margin-top:20px}
+@media(max-width:430px){main{padding:16px 12px 30px}.card{padding:15px}.controls{gap:12px}.chord{min-height:60px}.chord b{font-size:16px}.actions .btn{padding:13px 10px}}
+</style>
+</head>
+<body>
+<main>
+  <header class="top"><div class="logo">♬</div><div class="brand"><h1>BluesBuddy</h1><p>Твій кишеньковий блюзовий акомпаніатор</p></div></header>
+
+  <section class="card">
+    <h2 class="section-title">Налаштування</h2>
+    <div class="controls">
+      <div class="field"><label for="key">Тональність</label><select id="key">
+        <option value="C">C — До</option><option value="Db">Db — Ре♭</option><option value="D">D — Ре</option><option value="Eb">Eb — Мі♭</option><option value="E">E — Мі</option><option value="F">F — Фа</option><option value="F#">F# — Фа♯</option><option value="G">G — Соль</option><option value="Ab">Ab — Ля♭</option><option value="A">A — Ля</option><option value="Bb">Bb — Сі♭</option><option value="B">B — Сі</option>
+      </select></div>
+      <div class="field"><label for="style">Стиль</label><select id="style"><option value="shuffle">Shuffle blues</option><option value="slow">Slow blues</option><option value="rock">Blues rock</option></select></div>
+      <div class="field"><div class="tempo-line"><label for="tempo">Темп</label><output class="tempo-value" id="tempoOut">100 BPM</output></div><input id="tempo" type="range" min="55" max="180" value="100"></div>
+      <div class="field"><label for="sound">Звучання</label><select id="sound"><option value="full">Повний гурт</option><option value="bass">Бас + ударні</option><option value="guitar">Акорди + ударні</option></select></div>
+    </div>
+    <div class="actions"><button class="btn primary" id="play">▶ Грати</button><button class="btn secondary" id="reset">↺ Спочатку</button></div>
+    <div class="status"><span class="dot" id="dot"></span><span id="status">Готовий. Натисни «Грати».</span></div>
+  </section>
+
+  <section class="card">
+    <div class="progress-head"><h2 class="section-title" style="margin:0">12-тактовий блюз</h2><div class="bar-count">Такт <strong id="barNo">—</strong> / 12</div></div>
+    <div class="chords" id="chords"></div>
+    <p class="hint">Класична схема: I – I – I – I – IV – IV – I – I – V – IV – I – V. Кожен такт має чотири долі. Після 12-го такту цикл повторюється.</p>
+  </section>
+  <p class="foot">BluesBuddy • Звук генерується наживо у браузері. Найкраще працює в навушниках або через колонку.</p>
+</main>
+<script>
+(() => {
+ const $=id=>document.getElementById(id);
+ const semis={C:0,Db:1,D:2,Eb:3,E:4,F:5,'F#':6,G:7,Ab:8,A:9,Bb:10,B:11};
+ const names=['C','Db','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
+ const patterns=[0,0,0,0,5,5,0,0,7,5,0,7];
+ let ctx=null, playing=false, timer=null, step=0, nextTime=0, master=null;
+ const chordBox=$('chords');
+ function noteName(n){return names[((n%12)+12)%12]}
+ function chordAt(bar){let root=(semis[$('key').value]+patterns[bar])%12;return noteName(root)+'7'}
+ function render(){chordBox.innerHTML='';patterns.forEach((p,i)=>{let d=document.createElement('div');d.className='chord';d.id='c'+i;d.innerHTML='<b>'+chordAt(i)+'</b><small>Такт '+(i+1)+'</small>';chordBox.appendChild(d)})}
+ function setActive(){for(let i=0;i<12;i++)$('c'+i).classList.toggle('active',i===step%12);$('barNo').textContent=step%12+1}
+ function freq(midi){return 440*Math.pow(2,(midi-69)/12)}
+ function tone(midi,time,duration,type='triangle',vol=.12,detune=0){
+   const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(freq(midi),time);o.detune.value=detune;
+   g.gain.setValueAtTime(.0001,time);g.gain.exponentialRampToValueAtTime(vol,time+.012);g.gain.exponentialRampToValueAtTime(.0001,time+duration);
+   o.connect(g);g.connect(master);o.start(time);o.stop(time+duration+.03);
+ }
+ function noise(time,duration,vol){
+   const n=Math.floor(ctx.sampleRate*duration),buf=ctx.createBuffer(1,n,ctx.sampleRate),data=buf.getChannelData(0);
+   for(let i=0;i<n;i++)data[i]=Math.random()*2-1;
+   const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),g=ctx.createGain();
+   src.buffer=buf;filter.type='highpass';filter.frequency.value=6500;g.gain.setValueAtTime(vol,time);g.gain.exponentialRampToValueAtTime(.001,time+duration);
+   src.connect(filter);filter.connect(g);g.connect(master);src.start(time);src.stop(time+duration);
+ }
+ function drum(beat,t){
+   let style=$('style').value;
+   if(beat===0||beat===2){let o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.setValueAtTime(115,t);o.frequency.exponentialRampToValueAtTime(43,t+.12);g.gain.setValueAtTime(.45,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g);g.connect(master);o.start(t);o.stop(t+.17)}
+   if(beat===1||beat===3){noise(t,.12,style==='slow'?.09:.14)}
+   if(beat%1===0)noise(t,.025,.025);
+ }
+ function playStep(){
+   const beat=step%4,bar=Math.floor(step/4)%12, bpm=+$('tempo').value, beatDur=60/bpm;
+   const t=nextTime, root=semis[$('key').value]+patterns[bar], mode=$('sound').value;
+   if(mode!=='guitar'){
+     let bass=root+36+(beat===1||beat===3?7:0);
+     tone(bass,t,beatDur*.72,'triangle',.19);
+     if($('style').value==='shuffle'&&beat%2===0)tone(root+43,t+beatDur*.66,beatDur*.2,'triangle',.09);
+   }
+   if(mode!=='bass'){
+     let third=root+4,seventh=root+10;
+     [root+48,third+48,seventh+48].forEach((n,i)=>tone(n,t,beatDur*.36,'triangle',.045,i*3));
+   }
+   if(mode!=='guitar')drum(beat,t);else drum(beat,t);
+   if(beat===0)setActive();
+   step++;nextTime+=beatDur;
+ }
+ function scheduler(){while(nextTime<ctx.currentTime+.12)playStep();timer=setTimeout(scheduler,25)}
+ async function start(){
+   if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.gain.value=.8;master.connect(ctx.destination)}
+   await ctx.resume();playing=true;step=0;nextTime=ctx.currentTime+.06;$('play').textContent='Ⅱ Пауза';$('dot').classList.add('live');$('status').textContent='Грає акомпанемент';scheduler();
+ }
+ function stop(){playing=false;clearTimeout(timer);$('play').textContent='▶ Грати';$('dot').classList.remove('live');$('status').textContent='Пауза';}
+ $('play').addEventListener('click',()=>{if(playing)stop();else start()});
+ $('reset').addEventListener('click',()=>{stop();step=0;$('barNo').textContent='—';for(let i=0;i<12;i++)$('c'+i).classList.remove('active');$('status').textContent='Початок циклу. Натисни «Грати».'});
+ $('tempo').addEventListener('input',()=>{$('tempoOut').textContent=$('tempo').value+' BPM'});
+ $('key').addEventListener('change',render);
+ $('style').addEventListener('change',()=>{if(playing){stop();start()}});
+ $('sound').addEventListener('change',()=>{if(playing){stop();start()}});
+ render();
+})();
+</script>
+</body>
+</html>
